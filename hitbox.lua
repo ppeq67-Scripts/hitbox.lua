@@ -1,5 +1,4 @@
--- 7x Hitbox GUI (MADE BY PPEQ67) AUTO APPLY
-
+-- 7x Hitbox GUI (MADE BY PPEQ67) FULLY FIXED
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 
@@ -40,54 +39,50 @@ local originalSizes = {}
 local connections = {}
 
 -- APPLY HITBOX
-local function applyToCharacter(char)
-    if not enabled then return end
-
-    local hrp = char:WaitForChild("HumanoidRootPart", 5)
-    if hrp then
-        if not originalSizes[hrp] then
-            originalSizes[hrp] = hrp.Size
-        end
-
+local function applyHitbox(char)
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if hrp and not originalSizes[hrp] then
+        originalSizes[hrp] = hrp.Size
         hrp.Size = hrp.Size * 7
         hrp.Transparency = 0.5
         hrp.CanCollide = false
     end
 end
 
--- APPLY TO PLAYER
+-- SETUP PLAYER
 local function setupPlayer(plr)
     if plr == player then return end
 
-    -- Character spawn
-    local function onCharacter(char)
-        task.wait(0.5)
-        applyToCharacter(char)
+    local function onChar(char)
+        task.wait(0.3)
+        if enabled then
+            applyHitbox(char)
+        end
     end
 
     if plr.Character then
-        onCharacter(plr.Character)
+        onChar(plr.Character)
     end
 
-    local conn = plr.CharacterAdded:Connect(onCharacter)
+    local conn = plr.CharacterAdded:Connect(onChar)
     table.insert(connections, conn)
 end
 
--- APPLY TO ALL
-local function applyAll()
+-- ENABLE
+local function enable()
     for _, plr in pairs(Players:GetPlayers()) do
         setupPlayer(plr)
     end
 
-    -- New players joining
     local joinConn = Players.PlayerAdded:Connect(function(plr)
         setupPlayer(plr)
     end)
+
     table.insert(connections, joinConn)
 end
 
--- RESET
-local function resetAll()
+-- DISABLE
+local function disable()
     for part, size in pairs(originalSizes) do
         if part and part.Parent then
             part.Size = size
@@ -97,7 +92,6 @@ local function resetAll()
     end
     originalSizes = {}
 
-    -- disconnect events
     for _, conn in pairs(connections) do
         conn:Disconnect()
     end
@@ -109,11 +103,11 @@ button.MouseButton1Click:Connect(function()
     enabled = not enabled
 
     if enabled then
-        applyAll()
+        enable()
         button.Text = "Disable 7x Hitbox"
         button.BackgroundColor3 = Color3.fromRGB(0,170,0)
     else
-        resetAll()
+        disable()
         button.Text = "Enable 7x Hitbox"
         button.BackgroundColor3 = Color3.fromRGB(40,40,40)
     end
